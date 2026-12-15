@@ -42,6 +42,9 @@ def chunk_text(
 
 
 if __name__ == "__main__":
+    c = Chunk(doc_id="hr_policy.pdf", page=3, text="Leave policy is...")
+    print(c)
+    print(c.page)
     piece = chunk_text("abcdefghij", "test.pdf", 1, 4, 1)
     for pieces in piece:
         print(pieces)
