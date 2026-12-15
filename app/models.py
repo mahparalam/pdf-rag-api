@@ -7,12 +7,6 @@ class Chunk:
     page: int
     text: str
 
-
-c = Chunk(doc_id="hr_policy.pdf", page=3, text="Leave policy is...")
-print(c)
-print(c.page)
-
-
 def chunk_text(
     text: str, doc_id: str, page: int, size: int, overlap: int
 ) -> list[Chunk]:
