@@ -9,6 +9,7 @@ class Chunk:
     page: int
     text: str
 
+
 def chunk_text(
     text: str, doc_id: str, page: int, size: int, overlap: int
 ) -> list[Chunk]:
@@ -25,12 +26,8 @@ def chunk_text(
     Returns:
         list[Chunk]: A list of Chunk objects containing the chunked text.
     """
-    try:
-        if overlap >= size:
-            raise ChunkingError("Overlap must be smaller than chunk size.")
-    except ChunkingError as e:
-        print(f"ChunkingError: {e}")
-        return []
+    if overlap >= size:
+        raise ChunkingError("Overlap must be smaller than chunk size.")
     step = size - overlap
     chunks = []
     for start in range(0, len(text), step):

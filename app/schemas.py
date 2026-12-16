@@ -1,6 +1,6 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ValidationError
 
-from .errors import LLMOutputError
+from app.errors import LLMOutputError
 
 
 class AskRequest(BaseModel):
@@ -13,16 +13,19 @@ class AskRequest(BaseModel):
         v = v.strip()
         if not v:
             raise ValueError("question cannot be empty")
-        return v          # whatever you return is what gets saved
+        return v  # whatever you return is what gets saved
+
 
 class Citation(BaseModel):
     doc_id: str
     page: int
     quote: str
 
+
 class Answer(BaseModel):
     text: str
     citations: list[Citation]
+
 
 def parse_answer(raw: str) -> Answer:
     """
@@ -34,21 +37,18 @@ def parse_answer(raw: str) -> Answer:
     Returns:
         Answer: An Answer object containing the parsed data.
     """
-    return Answer.model_validate_json(raw)  # JSON string → checked object
+
+    try:
+        return Answer.model_validate_json(raw)
+    except ValidationError as e:
+        raise LLMOutputError(f"Invalid LLM output: {e}") from e
+
 
 if __name__ == "__main__":
     input1 = '{"text": "20 days", "citations": [{"doc_id": "hr.pdf", "page": 3, "quote": "20 days of leave"}]}'
     input2 = '{"text": "20 days", "citations": [{"doc_id": "hr.pdf", "quote": "20 days of leave"}]}'
     for raw in [input1, input2]:
-        print(f"raw: {raw}")
         try:
-            a = parse_answer(raw)
-            print(a)
-            print(a.text)
-            for citation in a.citations:
-                print(citation.doc_id, citation.page, citation.quote)
-        except ValueError as e:
-            raise LLMOutputError(f"Invalid LLM output: {e}") from e
-    
-
-  
+            print("OK:", parse_answer(raw))
+        except LLMOutputError as e:
+            print("Caught:", e)
