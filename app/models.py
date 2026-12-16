@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from app.errors import ChunkingError
+
 
 @dataclass
 class Chunk:
@@ -23,8 +25,12 @@ def chunk_text(
     Returns:
         list[Chunk]: A list of Chunk objects containing the chunked text.
     """
-    if overlap >= size:
-        raise ValueError("Overlap must be smaller than chunk size.")
+    try:
+        if overlap >= size:
+            raise ChunkingError("Overlap must be smaller than chunk size.")
+    except ChunkingError as e:
+        print(f"ChunkingError: {e}")
+        return []
     step = size - overlap
     chunks = []
     for start in range(0, len(text), step):
