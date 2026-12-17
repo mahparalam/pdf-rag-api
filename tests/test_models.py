@@ -40,3 +40,8 @@ def test_empty_text():
 )
 def test_chunk_count(text, size, overlap, expected):
     assert len(chunk_text(text, "t.pdf", 1, size, overlap)) == expected
+
+
+def test_chunks_keep_doc_and_page():
+    chunks = chunk_text("abcdefghij", "hr.pdf", 7, 4, 1)
+    assert all(c.doc_id == "hr.pdf" and c.page == 7 for c in chunks)

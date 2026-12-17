@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from app.errors import LLMOutputError
 from app.schemas import AskRequest, parse_answer
@@ -20,17 +21,17 @@ def test_parse_bad():
 
 
 def test_ask_request_top_k_0():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         AskRequest(question="What is leave policy?", top_k=0)
 
 
 def test_ask_request_top_k_25():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         AskRequest(question="What is the leave policy?", top_k=25)
 
 
 def test_ask_request_blank_question():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValidationError):
         AskRequest(question="   ", top_k=5)
 
 
@@ -46,7 +47,5 @@ def test_parse_answer_with_missing_fields():
         parse_answer(missing_fields_json)
 
 
-def test_parse_answer_with_invalid_json_format():
-    invalid_json = '{"text": "20 days", "citations": [{"doc_id": "hr.pdf", "page": 3, "quote": "20 days of leave"}'
-    with pytest.raises(LLMOutputError):
-        parse_answer(invalid_json)
+def test_question_is_stripped():
+    assert AskRequest(question="  hi  ").question == "hi"
